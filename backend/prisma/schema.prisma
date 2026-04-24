@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Agent {
+  id           String   @id @default(uuid())
+  name         String
+  role         String
+  department   String
+  status       String   @default("idle")
+  origin       String   @default("internal")
+  avatarUrl    String?
+  costPerHour  Float    @default(0.0)
+  totalCost    Float    @default(0.0)
+  tasksTotal   Int      @default(0)
+  tasksDone    Int      @default(0)
+  productivity Float    @default(0.0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tasks         Task[]         @relation("AssignedTo")
+  sentMessages  Message[]      @relation("SentBy")
+  logs          EventLog[]     @relation("AgentLogs")
+  metrics       Metric[]       @relation("AgentMetrics")
+  conversations ConversationParticipant[]
+}
+
+model Task {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  status      String   @default("open")
+  priority    String   @default("medium")
+  agentId     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  dueAt       DateTime?
+
+  agent    Agent?   @relation("AssignedTo", fields: [agentId], references: [id])
+  messages Message[]
+}
+
+model Message {
+  id             String   @id @default(uuid())
+  content        String
+  senderId       String?
+  senderType     String   @default("agent")
+  conversationId String?
+  taskId         String?
+  createdAt      DateTime @default(now())
+
+  sender       Agent?       @relation("SentBy", fields: [senderId], references: [id])
+  conversation Conversation? @relation(fields: [conversationId], references: [id])
+  task         Task?         @relation(fields: [taskId], references: [id])
+}
+
+model Conversation {
+  id        String   @id @default(uuid())
+  title     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages     Message[]
+  participants ConversationParticipant[]
+}
+
+model ConversationParticipant {
+  id             String @id @default(uuid())
+  conversationId String
+  agentId        String
+  role           String @default("member")
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+  agent        Agent        @relation(fields: [agentId], references: [id])
+
+  @@unique([conversationId, agentId])
+}
+
+model Approval {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  amount      Float?
+  currency    String   @default("BRL")
+  status      String   @default("pending")
+  requestedBy String?
+  createdAt   DateTime @default(now())
+  resolvedAt  DateTime?
+  resolution  String?
+}
+
+model EventLog {
+  id        String   @id @default(uuid())
+  agentId   String?
+  type      String
+  payload   String
+  createdAt DateTime @default(now())
+
+  agent Agent? @relation("AgentLogs", fields: [agentId], references: [id])
+}
+
+model Metric {
+  id         String   @id @default(uuid())
+  agentId    String?
+  type       String
+  value      Float
+  recordedAt DateTime @default(now())
+
+  agent Agent? @relation("AgentMetrics", fields: [agentId], references: [id])
+}

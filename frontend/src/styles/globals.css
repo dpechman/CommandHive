@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    @apply bg-hive-bg text-white;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background-color: rgba(0, 212, 255, 0.25);
+    color: #ffffff;
+  }
+}
+
+@layer components {
+  .hive-panel {
+    @apply bg-hive-panel border border-hive-border rounded-xl;
+  }
+
+  .hive-badge {
+    @apply text-[9px] font-mono px-1.5 py-0.5 rounded;
+  }
+
+  .hive-input {
+    @apply bg-hive-bg border border-hive-border rounded-lg px-3 py-2 text-xs text-white
+           placeholder-slate-600 focus:outline-none focus:border-hive-accent transition-colors;
+  }
+
+  .hive-btn {
+    @apply px-4 py-2 rounded-lg text-xs font-mono font-semibold transition-all hover:scale-105;
+  }
+
+  .hive-btn-primary {
+    @apply hive-btn;
+    background: rgba(0, 212, 255, 0.15);
+    border: 1px solid rgba(0, 212, 255, 0.3);
+    color: #00d4ff;
+  }
+
+  .hive-btn-success {
+    @apply hive-btn;
+    background: rgba(0, 255, 136, 0.15);
+    border: 1px solid rgba(0, 255, 136, 0.3);
+    color: #00ff88;
+  }
+
+  .hive-btn-danger {
+    @apply hive-btn;
+    background: rgba(255, 51, 102, 0.15);
+    border: 1px solid rgba(255, 51, 102, 0.3);
+    color: #ff3366;
+  }
+}
+
+/* ReactFlow customization */
+.react-flow__node {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+
+.react-flow__controls-button {
+  background: #0d1526 !important;
+  border-color: #1a2840 !important;
+  fill: #4a5568 !important;
+}
+
+.react-flow__controls-button:hover {
+  background: #1a2840 !important;
+  fill: #00d4ff !important;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: #0d1526;
+}
+::-webkit-scrollbar-thumb {
+  background: #1a2840;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 212, 255, 0.3);
+}
